@@ -960,7 +960,15 @@ async function afterAuth(session){S.session=session||null;S.me=S.view=null;
 window.addEventListener('online',()=>{flushOutbox();refresh()});
 window.addEventListener('offline',()=>renderWho());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* 새 버전: 서비스 워커를 HTTP 캐시 없이 확인하고, 바뀌면 진행 중인 입력이 없을 때 바로 새로고침 */
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+ const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+  const chk=()=>reg.update().catch(()=>{});setInterval(chk,30*60*1000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})}).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;
+  if($('scrim').classList.contains('on')){toast('새 버전이 준비됐어요. 앱을 다시 열면 적용돼요');return}
+  location.reload()})}
 }
 </script>
 </body>
