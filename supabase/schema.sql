@@ -92,3 +92,6 @@ grant select, insert, update, delete on public.profiles, public.logs, public.rou
 
 -- 가족 기록이 실시간으로 맞춰지도록
 alter publication supabase_realtime add table public.logs, public.routines, public.profiles;
+
+-- 대시보드·SQL에서 시간을 서울 기준으로 보이게 (저장값은 timestamptz라 앱 동작과 무관)
+alter database postgres set timezone to 'Asia/Seoul';
