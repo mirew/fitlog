@@ -130,6 +130,12 @@ nav button[aria-current=page] span{display:block;transform:skewX(10deg);color:#0
 .toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-80px);background:#fff;color:#0A0A0C;font-weight:700;font-size:14px;padding:10px 18px;border-radius:20px;z-index:40;transition:transform .25s}
 .toast.on{transform:translate(-50%,0)}
 .note{font-size:12px;color:var(--mu);margin-top:16px}
+.rtx{background:var(--sf);border-radius:20px;padding:14px;margin-bottom:10px}
+.rtx .exh{margin-bottom:8px}.rtx .mv{width:36px;height:36px;border-radius:18px;border:0;background:var(--sf2);color:var(--soft);font-size:15px;flex:none}
+.rtset{display:grid;grid-template-columns:28px 1fr 1fr;gap:8px;align-items:center;margin-bottom:6px}
+.rtset .num{font-size:20px;color:var(--mu)}
+.rtset input{width:100%;height:42px;border-radius:12px;border:2px solid var(--line);background:var(--bg);text-align:center;font-family:var(--num);font-style:italic;font-weight:800;font-size:20px}
+.rtsh{display:grid;grid-template-columns:28px 1fr 1fr;gap:8px;font-size:11px;color:var(--mu);font-weight:700;margin-bottom:4px}
 .sumbig{font-size:64px;line-height:.95;color:var(--ac)}
 .sumbig small{font-size:18px;color:var(--mu);font-family:var(--txt);font-style:normal;font-weight:500}
 .sumgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
@@ -528,7 +534,7 @@ let tt;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function openSheet(html){$('sheet').innerHTML='<div class="grip"></div>'+html;$('scrim').classList.add('on');$('sheet').scrollTop=0;
  if(RM)$('sheet').querySelectorAll('svg.pose').forEach(s=>{try{s.pauseAnimations();s.setCurrentTime(1.2)}catch(e){}})}
-function closeSheet(){$('scrim').classList.remove('on')}
+function closeSheet(){$('scrim').classList.remove('on');S.pickFor=null}
 $('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 document.addEventListener('submit',e=>{if(e.target.id==='authf'){e.preventDefault();authSubmit()}});
@@ -646,8 +652,8 @@ function logTab(){const d=S.draft;
  if(!d){const rs=S.routines.filter(r=>r.uid===S.me&&Array.isArray(r.items));const ls=logsOf(S.me);
   return `<h1>빠른 기록</h1><p class="sub">빈 운동으로 시작하거나 저장한 루틴을 불러오세요.</p>
   <div style="margin-top:18px"><button type="button" class="big" data-act="start">빈 운동으로 시작</button></div>
-  <h2>내 루틴<small>${rs.length}개</small></h2>
-  ${rs.length?`<div class="list">${rs.map(r=>`<div class="item"><button type="button" class="t" data-act="routine" data-id="${esc(r.id)}" style="border:0;background:none;padding:0;text-align:left;color:inherit"><b>${esc(r.title)}</b><small>${esc(r.items.map(i=>EXM[i.ex]?.n).filter(Boolean).join(' · '))}</small></button><button type="button" class="star" data-act="delroutine" data-id="${esc(r.id)}" aria-label="루틴 삭제" style="font-size:18px;color:var(--mu)">✕</button></div>`).join('')}</div>`:`<div class="card empty">운동 중에 '루틴으로 저장'을 누르면 여기에 모여요.</div>`}
+  <h2>내 루틴<button type="button" class="btn" data-act="rt-new" style="height:38px;font-size:14px">+ 새 루틴</button></h2>
+  ${rs.length?`<div class="list">${rs.map(r=>`<div class="item"><button type="button" class="t" data-act="routine" data-id="${esc(r.id)}" style="border:0;background:none;padding:0;text-align:left;color:inherit"><b>${esc(r.title)}</b><small>${esc(r.items.map(i=>EXM[i.ex]?.n).filter(Boolean).join(' · '))}</small></button><button type="button" class="star" data-act="rt-edit" data-id="${esc(r.id)}" aria-label="${esc(r.title)} 편집" style="font-size:18px;color:var(--soft)">✎</button><button type="button" class="star" data-act="delroutine" data-id="${esc(r.id)}" aria-label="${esc(r.title)} 삭제" style="font-size:18px;color:var(--mu)">✕</button></div>`).join('')}</div><p class="note" style="margin-top:8px">루틴을 누르면 바로 운동이 시작돼요.</p>`:`<div class="card empty">'+ 새 루틴'으로 운동 구성과 세트·무게를 미리 만들어 두세요.</div>`}
   <h2>지난 운동 다시 하기</h2>${ls.length?`<div class="list">${ls.slice(0,3).map(l=>{const n=l.items.map(it=>EXM[it.ex]?.n).filter(Boolean);return `<button type="button" class="item" data-act="repeat" data-id="${esc(l.id)}"><div class="t"><b>${dlabel(l.ts)}</b><small>${esc(n.join(' · '))}</small></div><span class="tag g"><span>반복</span></span></button>`}).join('')}</div>`:`<div class="card empty">기록이 쌓이면 한 번에 불러올 수 있어요.</div>`}`}
  return `<div class="timer"><div><div class="tag"><span>운동 중</span></div><div class="num" id="clock">0:00</div></div><div class="stat" style="text-align:right"><b>완료 세트</b><i class="num" id="doneN">${d.items.reduce((a,it)=>a+it.sets.filter(s=>s.d).length,0)}</i></div></div>
  ${d.items.map((it,i)=>{const e=EXM[it.ex];if(!e)return '';const pv=best(S.me,it.ex).last;const unit=e.sec?'초':'회';
@@ -664,7 +670,30 @@ function newSet(prev){return{w:prev?prev.w:'',r:prev?prev.r:'',d:false}}
 function addEx(id){if(!S.draft)S.draft={start:Date.now(),items:[]};const pv=best(S.me,id).last;
  const n=pv?Math.max(1,pv.sets.length):3;S.draft.items.push({ex:id,sets:[...Array(n)].map(()=>newSet())});saveDraft();S.tab='log';closeSheet();render();toast(EXM[id].n+' 추가')}
 const pickItem=e=>`<button type="button" class="item" data-act="add" data-id="${e.id}">${fig(e.id,false,'thumb')}<div class="t"><b>${e.n}</b><small>${e.e} · ${e.p.map(m=>M[m]).join(', ')}</small></div><span class="tag"><span>추가</span></span></button>`;
-function picker(){openSheet(`<h3>운동 추가</h3><input class="search" id="pq" type="search" placeholder="운동 이름이나 부위 검색" value="${esc(S.q)}" aria-label="운동 검색">${chips()}<div class="list" id="plist">${filtered().map(pickItem).join('')||'<div class="empty">찾는 운동이 없어요.</div>'}</div>`);S.picking=true}
+/* ===== 루틴 편집 (운동 없이 루틴만 만들기·고치기) ===== */
+function rtEditor(keepScroll){const E=S.rtEdit;if(!E)return;const sc=keepScroll?$('sheet').scrollTop:0;
+ openSheet(`<h3>${E.id?'루틴 편집':'새 루틴'}</h3>
+ <input class="field" id="rtt" maxlength="40" placeholder="루틴 이름 (예: 월요일 가슴·삼두)" aria-label="루틴 이름" value="${esc(E.title)}">
+ ${E.items.length?E.items.map((it,i)=>{const e=EXM[it.ex];if(!e)return '';const unit=e.sec?'초':'회';return `<div class="rtx"><div class="exh"><b class="nm" style="flex:1;font-size:17px;font-weight:900">${e.n}</b>
+  <button type="button" class="mv" data-act="rt-mv" data-i="${i}" data-d="-1" aria-label="${e.n} 위로"${i===0?' style="opacity:.3"':''}>▲</button><button type="button" class="mv" data-act="rt-mv" data-i="${i}" data-d="1" aria-label="${e.n} 아래로"${i===E.items.length-1?' style="opacity:.3"':''}>▼</button><button type="button" class="x" data-act="rt-exdel" data-i="${i}" aria-label="${e.n} 빼기">✕</button></div>
+  <div class="rtsh"><span>세트</span><span>${e.bw?'추가 kg':'kg'}</span><span>${unit}</span></div>
+  ${it.sets.map((s,j)=>`<div class="rtset"><span class="num">${j+1}</span><input inputmode="decimal" data-ri="${i}" data-rj="${j}" data-rk="w" value="${esc(s.w)}" placeholder="0" aria-label="${e.n} ${j+1}세트 무게"><input inputmode="numeric" data-ri="${i}" data-rj="${j}" data-rk="r" value="${esc(s.r)}" placeholder="${e.sec?30:10}" aria-label="${e.n} ${j+1}세트 ${unit}"></div>`).join('')}
+  <div class="btnrow"><button type="button" class="addset" data-act="rt-setadd" data-i="${i}">+ 세트</button>${it.sets.length>1?`<button type="button" class="addset" data-act="rt-setdel" data-i="${i}">− 세트</button>`:''}</div></div>`}).join(''):'<div class="card empty">아래 버튼으로 운동을 추가하세요.</div>'}
+ <button type="button" class="btn" style="width:100%;margin:4px 0 18px" data-act="rt-add">+ 운동 추가</button>
+ <button type="button" class="big" data-act="rt-save" data-go="1">저장하고 바로 시작</button>
+ <div class="btnrow" style="margin-top:10px"><button type="button" class="btn" data-act="rt-cancel">취소</button><button type="button" class="btn ac" data-act="rt-save">저장</button></div>`);
+ if(keepScroll)$('sheet').scrollTop=sc}
+function rtAdd(id){const E=S.rtEdit;if(!E)return;const pv=best(S.me,id).last,n=pv?Math.max(1,pv.sets.length):3;
+ E.items.push({ex:id,sets:[...Array(n)].map((_,j)=>({w:pv&&pv.sets[j]?String(pv.sets[j].w??''):'',r:pv&&pv.sets[j]?String(pv.sets[j].r??''):''}))});S.pickFor=null;rtEditor();
+ setTimeout(()=>{const s=$('sheet');s.scrollTop=s.scrollHeight},30);toast(EXM[id].n+' 추가')}
+async function rtSave(go){const E=S.rtEdit;E.title=($('rtt')?.value||E.title||'').trim();
+ if(!E.title){toast('루틴 이름을 적어 주세요');$('rtt')?.focus();return}if(!E.items.length){toast('운동을 하나 이상 추가해 주세요');return}
+ const items=E.items.map(it=>{const e=EXM[it.ex]||{};return{ex:it.ex,sets:it.sets.map(s=>({w:+s.w||0,r:+s.r||(e.sec?30:10)}))}});
+ try{let id=E.id;if(id)await setDoc('routines',id,{uid:S.me,title:E.title,items});else id=await addDoc('routines',{uid:S.me,title:E.title,items});
+  S.rtEdit=null;closeSheet();
+  if(go){S.draft={start:Date.now(),rid:id,upd:false,items:items.map(it=>({ex:it.ex,sets:it.sets.map(s=>({w:String(s.w),r:String(s.r),d:false}))}))};saveDraft();S.tab='log';render();toast('루틴을 저장하고 운동을 시작했어요')}
+  else{render();toast(E.id?'루틴을 수정했어요':'루틴을 만들었어요')}}catch(e){fail(e)}}
+function picker(){openSheet(`${S.pickFor==='rt'?`<button type="button" class="btn" data-act="rt-back" style="height:38px;font-size:14px;margin-bottom:6px">‹ 루틴으로 돌아가기</button>`:''}<h3>운동 추가</h3><input class="search" id="pq" type="search" placeholder="운동 이름이나 부위 검색" value="${esc(S.q)}" aria-label="운동 검색">${chips()}<div class="list" id="plist">${filtered().map(pickItem).join('')||'<div class="empty">찾는 운동이 없어요.</div>'}</div>`);S.picking=true}
 async function finish(){const d=S.draft;const rtItems=d.items.map(it=>({ex:it.ex,sets:it.sets.filter(s=>s.d||+s.r>0||+s.w>0).map(s=>({w:+s.w||0,r:+s.r||0}))})).filter(it=>it.sets.length);const items=d.items.map(it=>({ex:it.ex,sets:it.sets.filter(s=>s.d||+s.r>0).map(s=>({w:+s.w||0,r:+s.r||0}))})).filter(it=>it.sets.length);
  if(!items.length){toast('완료한 세트가 없어요');return}
  const endT=Date.now();
@@ -818,6 +847,8 @@ setInterval(tick,1000);
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;if(S.tab==='lib')S.filter=S.filter||'전체';render();scrollTo(0,0)});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='lq'||t.id==='pq'){S.q=t.value;relist();return}
+ if(t.id==='rtt'&&S.rtEdit){S.rtEdit.title=t.value;return}
+ if(t.dataset.rk&&S.rtEdit){S.rtEdit.items[+t.dataset.ri].sets[+t.dataset.rj][t.dataset.rk]=t.value.replace(/[^0-9.]/g,'');return}
  if(t.dataset.k&&S.draft){const s=S.draft.items[+t.dataset.i].sets[+t.dataset.j];s[t.dataset.k]=t.value.replace(/[^0-9.]/g,'');saveDraft()}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  if(a==='auth-mode'){S.authMode=S.authMode==='signup'?'login':'signup';render()}
@@ -846,7 +877,17 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  else if(a==='go-log'){S.tab='log';render()}
  else if(a==='start'){S.draft={start:Date.now(),items:[]};saveDraft();render();picker()}
  else if(a==='pick')picker();
- else if(a==='add')addEx(id);
+ else if(a==='add'){if(S.pickFor==='rt')rtAdd(id);else addEx(id)}
+ else if(a==='rt-new'){S.rtEdit={id:null,title:'',items:[]};rtEditor();setTimeout(()=>$('rtt')?.focus(),60)}
+ else if(a==='rt-edit'){const r=S.routines.find(x=>x.id===id);if(!r)return;S.rtEdit={id:r.id,title:r.title,items:r.items.filter(it=>EXM[it.ex]).map(it=>({ex:it.ex,sets:(it.sets||[]).map(s=>({w:String(s.w??''),r:String(s.r??'')}))}))};rtEditor()}
+ else if(a==='rt-add'){S.pickFor='rt';picker()}
+ else if(a==='rt-back'){S.pickFor=null;rtEditor()}
+ else if(a==='rt-cancel'){S.rtEdit=null;S.pickFor=null;closeSheet()}
+ else if(a==='rt-save')rtSave(!!b.dataset.go);
+ else if(a==='rt-setadd'){const it=S.rtEdit.items[+b.dataset.i],l=it.sets[it.sets.length-1]||{w:'',r:''};it.sets.push({w:l.w,r:l.r});rtEditor(true)}
+ else if(a==='rt-setdel'){const it=S.rtEdit.items[+b.dataset.i];if(it.sets.length>1)it.sets.pop();rtEditor(true)}
+ else if(a==='rt-exdel'){S.rtEdit.items.splice(+b.dataset.i,1);rtEditor(true)}
+ else if(a==='rt-mv'){const i=+b.dataset.i,j=i+(+b.dataset.d),L=S.rtEdit.items;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];rtEditor(true)}
  else if(a==='rmex'){S.draft.items.splice(+b.dataset.i,1);saveDraft();render()}
  else if(a==='addset'){const it=S.draft.items[+b.dataset.i];it.sets.push(newSet(it.sets[it.sets.length-1]));saveDraft();render()}
  else if(a==='ck'){const it=S.draft.items[+b.dataset.i],s=it.sets[+b.dataset.j];
