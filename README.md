@@ -36,8 +36,8 @@ Supabase 프로젝트 `fitlog`(mirew 조직, 서울 리전)에는 `schema.sql`�
    또는 GitHub 웹에서 "Add file → Upload files"로 폴더 안 파일들을 끌어다 놓아도 됩니다(`.nojekyll` 포함).
 
 ### 2. GitHub Pages 켜기
-저장소 **Settings → Pages → Build and deployment**에서 Source를 `Deploy from a branch`, Branch를 `main` / `/ (root)`로 저장합니다.
-1~2분 뒤 `https://mirew.github.io/fitlog/`에서 열립니다.
+저장소 **Settings → Pages → Build and deployment**에서 Source를 **GitHub Actions**로 고릅니다.
+main에 push할 때마다 `.github/workflows/pages.yml`이 자동으로 배포하고, 1~2분 뒤 `https://mirew.github.io/fitlog/`에 반영됩니다.
 
 ### 3. Supabase 로그인 주소 설정 (꼭 해야 함)
 Supabase 대시보드 → fitlog 프로젝트 → **Authentication → URL Configuration**

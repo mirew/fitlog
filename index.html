@@ -686,7 +686,7 @@ function loginView(){
  <input class="field" id="apw" style="margin-top:0" type="password" placeholder="비밀번호 (8자 이상)" aria-label="비밀번호" autocomplete="${su?'new-password':'current-password'}" required minlength="8">
  ${su?'<input class="field" id="apw2" style="margin-top:0" type="password" placeholder="비밀번호 한 번 더" aria-label="비밀번호 확인" autocomplete="new-password" required minlength="8">':''}
  <button type="submit" class="big">${su?'회원가입':'로그인'}</button></form>
- <div class="btnrow" style="margin-top:12px"><button type="button" class="btn" data-act="auth-mode">${su?'이미 계정이 있어요':'처음이에요 (회원가입)'}</button>${su?'':'<button type="button" class="btn" data-act="auth-reset">비밀번호 찾기</button>'}</div>`}
+ <div class="btnrow" style="margin-top:12px"><button type="button" class="btn" data-act="auth-mode">${su?'로그인으로':'회원가입'}</button>${su?'':'<button type="button" class="btn" data-act="auth-reset">비밀번호 찾기</button>'}</div>`}
 async function authSubmit(){const email=$('aemail').value.trim(),pw=$('apw').value;
  if(!email||pw.length<8){toast('이메일과 8자 이상 비밀번호를 입력해 주세요');return}
  try{if(S.authMode==='signup'){if(pw!==$('apw2').value){toast('비밀번호가 서로 달라요');return}
